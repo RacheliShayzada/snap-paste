@@ -12,9 +12,9 @@
   "dependencies": {
     "@fontsource/heebo": "^6.0.0",
     "@hello-pangea/dnd": "^18.0.1",
-    "@tauri-apps/api": "^2",
+    "@tauri-apps/api": "2.11.0",
     "@tauri-apps/plugin-autostart": "^2.5.1",
-    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-dialog": "2.7.3",
     "@tauri-apps/plugin-global-shortcut": "^2.3.2",
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-store": "^2.4.3",
@@ -22,7 +22,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
