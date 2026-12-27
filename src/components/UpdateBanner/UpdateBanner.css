@@ -5,7 +5,8 @@
   gap: 5px;
   width: fit-content;
   margin: 5px auto 0;
-  padding: 3px 10px 3px 8px;
+  padding-block: 3px;
+  padding-inline: 8px 10px;
   border-radius: 20px;
   border: 1px solid var(--accent-hover-border);
   background: var(--accent-subtle);

@@ -1,0 +1,45 @@
+import en from './en';
+
+type TranslationKey = keyof typeof en;
+
+const he = {
+  'common.appName': 'Snap Paste',
+  'common.back': 'חזרה',
+  'common.cancel': 'ביטול',
+  'common.edit': 'עריכה',
+  'common.delete': 'מחיקה',
+  'main.addSnippet': 'הוספה',
+  'main.search': 'חיפוש',
+  'main.settings': 'הגדרות',
+  'main.searchPlaceholder': 'חיפוש…',
+  'main.noSearchResults': 'לא נמצאו תוצאות עבור „{{query}}”',
+  'main.noSnippets': 'עדיין אין תוצאות - לחצו על + כדי להוסיף .',
+  'settings.title': 'הגדרות',
+  'settings.language': 'שפה',
+  'settings.colorMode': 'ערכת צבעים',
+  'settings.darkMode': '🌙 כהה',
+  'settings.lightMode': '☀️ בהירה',
+  'settings.accentColor': 'צבע הדגשה',
+  'settings.themeLavender': 'לבנדר',
+  'settings.themeTeal': 'טורקיז',
+  'settings.themeCoral': 'אלמוג',
+  'settings.themeSlate': 'אפור',
+  'settings.globalHotkey': 'קיצור מקשים גלובלי',
+  'settings.hotkeyHint': 'לחצו על קיצור זה מכל מקום כדי לפתוח את Snap Paste.',
+  'settings.launchOnStartup': 'הפעלה עם עליית המערכת',
+  'settings.startupHint': 'הפעלה אוטומטית עם Windows.',
+  'snippet.newTitle': 'קטע טקסט חדש',
+  'snippet.editTitle': 'עריכת קטע טקסט',
+  'snippet.titleLabel': 'כותרת',
+  'snippet.contentLabel': 'תוכן',
+  'snippet.titlePlaceholder': 'לדוגמה: דוגמה',
+  'snippet.contentPlaceholder': 'טקסט להדבקה…',
+  'snippet.saving': 'שומר…',
+  'snippet.add': 'הוספה',
+  'snippet.save': 'שמירה',
+  'snippet.options': 'אפשרויות',
+  'update.openReleases': 'פתיחת עמוד הגרסאות',
+  'update.available': 'גרסה חדשה זמינה:',
+} satisfies Partial<Record<TranslationKey, string>>;
+
+export default he;

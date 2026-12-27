@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "../../i18n/I18nProvider";
 import "./SnippetModal.css";
 
 interface Props {
@@ -16,6 +17,7 @@ export function SnippetModal({
   onSave,
   onClose,
 }: Props) {
+  const { t, direction } = useTranslation();
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [saving, setSaving] = useState(false);
@@ -37,8 +39,8 @@ export function SnippetModal({
     onClose();
   };
 
-  const heading = mode === "add" ? "New Snippet" : "Edit Snippet";
-  const submitLabel = saving ? "Saving…" : mode === "add" ? "Add" : "Save";
+  const heading = mode === "add" ? t("snippet.newTitle") : t("snippet.editTitle");
+  const submitLabel = saving ? t("snippet.saving") : mode === "add" ? t("snippet.add") : t("snippet.save");
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -46,23 +48,25 @@ export function SnippetModal({
         <h2 className="modal-title">{heading}</h2>
         <form onSubmit={handleSubmit} noValidate>
           <div className="modal-field">
-            <label className="modal-label">Title</label>
+            <label className="modal-label">{t("snippet.titleLabel")}</label>
             <input
               className="modal-input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Greeting"
+              placeholder={t("snippet.titlePlaceholder")}
               autoFocus
+              dir={direction}
             />
           </div>
           <div className="modal-field">
-            <label className="modal-label">Content</label>
+            <label className="modal-label">{t("snippet.contentLabel")}</label>
             <textarea
               className="modal-input modal-textarea"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Text to paste…"
+              placeholder={t("snippet.contentPlaceholder")}
               rows={3}
+              dir={direction}
             />
           </div>
           <div className="modal-actions">
@@ -71,7 +75,7 @@ export function SnippetModal({
               className="modal-btn modal-btn-cancel"
               onClick={onClose}
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
