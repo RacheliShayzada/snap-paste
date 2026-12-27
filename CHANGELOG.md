@@ -5,14 +5,36 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.4.0] - 2026-12-27
+
+### ✨ Added
+
+- **Saved image snippets** — import PNG, JPEG, BMP, or WebP files, give them a title, and keep them alongside text snippets in the same searchable list.
+- **Image paste** — click an image snippet or select it with the keyboard to paste it into the previously active application.
+- **Image storage details** — Settings shows the number of saved image files and their actual disk usage, including thumbnails, against the 250 MiB storage limit. The display is available in English and Hebrew and includes a refresh action.
+- **Image previews** — compact thumbnails load on demand and are released when no longer needed.
+
+### 🔒 Changed
+
+- Image files and thumbnails are kept under the app's data directory. Snippet storage contains image IDs and metadata, not image bytes or base64 data.
+- Image imports are validated and bounded: source file up to 20 MiB, normalized image up to 24 MiB, dimensions up to 8192 pixels per side and 16 megapixels, and 250 MiB total saved-image storage.
+- Identical images share stored assets. Replacing or deleting a snippet removes assets only when no remaining snippet references them; orphaned managed files are reconciled on startup.
+- Image and text snippets share drag-and-drop ordering, keyboard navigation, search, dark/light themes, and the English/Hebrew RTL/LTR interface.
+- Removed automatic clipboard image capture and its Settings toggle. Images are saved only when the user explicitly imports them.
+- Existing text snippets remain compatible. The retired clipboard-history preference is removed from saved settings during migration.
+
+---
+
 ## [0.3.0] - 2026-06-21
 
 ### ✨ Added
 
-- **Full Keyboard Navigation** — the launcher is now completely mouse-free. Press `↑` / `↓` to cycle through the snippet list with a smooth highlight, `Enter` to auto-paste the selected snippet instantly, and `Escape` to close the search bar or hide the window. The active row is automatically scrolled into view inside the list.
-- Keyboard and mouse hover states are visually identical — the highlighted row shows the same accent-coloured left border and background used for mouse hover.
-- The global keydown handler uses stable refs to avoid stale closures without re-registering on every render; navigation is disabled automatically while Settings or a modal is open.
-- Version bumped to `0.3.0` in `package.json` and `tauri.conf.json`.
+- **Full keyboard navigation** — use `↑` / `↓` to cycle through snippets, `Enter` to paste the selected item, and `Escape` to close search or hide the window. The active row scrolls into view automatically.
+- Keyboard-highlight and mouse-hover states use the same visual treatment.
+
+### 🔧 Changed
+
+- Keyboard handlers use stable refs to avoid stale state and are disabled while Settings or a modal is open.
 
 ---
 
@@ -20,72 +42,25 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### ✨ Added
 
-- **Drag & Drop Reordering** — snippets can now be reordered by dragging via a dedicated grip handle on the left side of each row. Smooth visual feedback during drag: the item lifts with an elevated shadow and an accent-coloured left border. Drag is automatically disabled while search is active (indices remain safe). Order is persisted to `snippets.json` immediately after each drop.
-- **Light Mode** — a Color Mode toggle in Settings lets users switch between Dark (default) and Light themes. The full UI — including all components and modals — is styled with CSS custom properties and updates instantly without a reload. Selection is persisted across restarts.
-- **Update Checker** — on launch, the app silently queries the GitHub Releases API and displays a subtle animated chip below the header if a newer version is available. Clicking it opens the releases page in the system browser via `tauri-plugin-opener`.
-- **Empty State** — when no snippets exist, a friendly placeholder message prompts the user to press **+** to add their first snippet.
+- **Drag-and-drop reordering** — reorder snippets with a dedicated grip handle; order is saved immediately.
+- **Light mode** — switch between dark and light themes, with the choice persisted across restarts.
+- **Update checker** — check GitHub releases on launch and show a notice when a newer version is available.
+- **Empty state** — show a prompt when the snippet list is empty.
 
 ### 🐛 Fixed
 
-- **First-item dropdown clipped** — the 3-dots action popover on the first list item was being cut off by the scrollable container's `overflow: hidden`. Fixed by inverting the dropdown anchor direction for `:first-child` (opens downward instead of upward).
-- **Fresh-install data** — the default snippet set is now a single clean `Example` placeholder instead of leftover development entries.
-
-### 🔧 Changed
-
-- `SnippetList` wraps content in `DragDropContext` + `Droppable` from `@hello-pangea/dnd`.
-- `SnippetItem` accepts `innerRef`, `draggableProps`, `dragHandleProps`, and `isDragging` props for D&D integration.
-- `useSnippets` exposes a new `reorderSnippets(sourceIndex, destIndex)` helper.
-- All component-level CSS files migrated from hardcoded hex colours to CSS custom properties (`--bg-*`, `--text-*`, `--border-*`) enabling theme switching without duplication.
-- `useSettings` exports `applyMode()` and an updated `applyTheme()` that adapts hover/active colours per mode.
-- Version bumped to `0.2.0` in `package.json` and `tauri.conf.json`.
+- The first snippet's options menu now opens downward to avoid being clipped.
+- Fresh installs start with a single clean example snippet.
 
 ---
 
 ## [0.1.0] - 2026-06-17
 
-### 🎉 Initial MVP Release
+### 🎉 Initial MVP
 
-- **CRUD snippets** — create, read, edit, and delete named text snippets via a modal UI.
-- **Auto-Paste on click** — clicking a snippet hides the window and simulates `Ctrl+V` at the previous cursor position using Win32 `SendInput` (reliable across all apps).
-- **Global hotkey** — configurable system-wide shortcut (default `Ctrl+Shift+Space`) summons the window from anywhere; implemented in Rust for zero-latency HWND capture.
-- **Accent color themes** — choose from Lavender, Teal, Coral, or Slate; applied via CSS custom properties at runtime.
-- **Launch on startup** — optional Windows Registry autostart via `tauri-plugin-autostart`.
-- **Background running** — the `X` button hides the window instead of terminating the process; app stays alive for the next hotkey press.
-- **Persistent storage** — snippets and settings survive restarts via `tauri-plugin-store` (`AppData` JSON).
-- **Real-time search** — toggleable search bar filters snippets by title and content.
-- **Settings view** — dedicated panel for hotkey, theme, and startup configuration.
-
-
----
-
-## [0.2.0] � 2026-06-21
-
-### ? Added
-
-- **Drag & Drop reordering** � snippets can now be reordered by dragging via a dedicated grip handle on the left side of each row.
-- Smooth visual feedback during drag: the dragged item lifts with an elevated shadow and accent-coloured left border.
-- Grip handle icon (?) appears on hover and changes cursor to `grab` / `grabbing`.
-- Drag is automatically disabled while the search bar is active (indices are safe).
-- Reordered order is persisted to `snippets.json` in AppData immediately after each drop.
-
-### ?? Changed
-
-- `SnippetList` now wraps its content in `DragDropContext` + `Droppable` from `@hello-pangea/dnd`.
-- `SnippetItem` accepts optional drag-handle and draggable props for D&D integration.
-- `useSnippets` exposes a new `reorderSnippets(sourceIndex, destIndex)` helper.
-
----
-
-## [0.1.0] � 2026-06-17
-
-### ?? Initial MVP Release
-
-- **CRUD snippets** � create, read, edit, and delete named text snippets via a modal UI.
-- **Auto-Paste on click** � clicking a snippet hides the window and simulates `Ctrl+V` at the previous cursor position using Win32 `SendInput` (reliable across all apps).
-- **Global hotkey** � configurable system-wide shortcut (default `Ctrl+Shift+Space`) summons the window from anywhere; implemented in Rust for zero-latency HWND capture.
-- **Accent color themes** � choose from Lavender, Teal, Coral, or Slate; applied via CSS custom properties at runtime.
-- **Launch on startup** � optional Windows Registry autostart via `tauri-plugin-autostart`.
-- **Background running** � the `X` button hides the window instead of terminating the process; app stays alive for the next hotkey press.
-- **Persistent storage** � snippets and settings survive restarts via `tauri-plugin-store` (`AppData` JSON).
-- **Real-time search** � toggleable search bar filters snippets by title and content.
-- **Settings view** � dedicated panel for hotkey, theme, and startup configuration.
+- Create, edit, and delete named text snippets.
+- Click a snippet to paste it at the previous cursor position.
+- Open the launcher with a configurable global hotkey; keep it running in the background when its window is closed.
+- Search snippets by title or content.
+- Choose an accent theme and optionally launch the app at Windows startup.
+- Persist snippets and settings between app launches.

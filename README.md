@@ -14,7 +14,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-a78bfa?style=flat-square)
-![Version](https://img.shields.io/badge/Version-0.3.0-22c55e?style=flat-square)
+![Version](https://img.shields.io/badge/Version-0.4.0-22c55e?style=flat-square)
 
 </div>
 
@@ -137,6 +137,7 @@ Open Settings from the gear icon (`⚙`) in the header:
 - **Global Hotkey** — pick from 5 predefined system-wide shortcuts.
 - **Launch on Startup** — toggle automatic start with Windows.
 - **Add image snippets** — press `+`, choose the Image snippet type, select an image, and give it a title. PNG, JPEG, BMP, and WebP are supported. Image files and compact thumbnails are stored under the app data directory; snippet JSON contains only metadata and an image ID, not image bytes. Source files are capped at 20 MiB, normalized images at 24 MiB, dimensions at 8192 pixels per side/16 megapixels, and total saved assets at 250 MiB. Deleting an image snippet removes its image assets when no other snippet references them.
+- **Image storage** — Settings shows the saved-image count and actual disk usage, including thumbnails, with a refresh button.
 
 Image snippets are explicitly imported; Snap Paste does not monitor or capture the system clipboard. Saved images may contain sensitive information and remain on disk until the associated snippet is deleted.
 
