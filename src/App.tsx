@@ -4,11 +4,12 @@ import { SnippetModal } from "./components/SnippetModal/SnippetModal";
 import { SettingsView } from "./components/SettingsView/SettingsView";
 import { handleItemClick } from "./utils/paste";
 import { useSnippets } from "./hooks/useSnippets";
-import { useSettings } from "./hooks/useSettings";
+import type { useSettings } from "./hooks/useSettings";
 import { useUpdateChecker } from "./hooks/useUpdateChecker";
 import { UpdateBanner } from "./components/UpdateBanner/UpdateBanner";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type { SnippetItem } from "./types/snippet";
+import { useTranslation } from "./i18n/I18nProvider";
 import "./App.css";
 
 const SearchIcon = () => (
@@ -30,9 +31,14 @@ type ModalState =
   | { mode: "add" }
   | { mode: "edit"; item: SnippetItem };
 
-function App() {
+interface AppProps {
+  settingsApi: ReturnType<typeof useSettings>;
+}
+
+function App({ settingsApi }: AppProps) {
   const { snippets, addSnippet, editSnippet, deleteSnippet, reorderSnippets } = useSnippets();
-  const { settings, setAccentColor, setHotkey, setLaunchOnStartup, setColorMode } = useSettings();
+  const { settings, setAccentColor, setHotkey, setLaunchOnStartup, setColorMode } = settingsApi;
+  const { t, direction } = useTranslation();
   const updateInfo = useUpdateChecker();
   const [modal, setModal] = useState<ModalState>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -132,21 +138,23 @@ function App() {
       ) : (
         <>
           <header className="app-header">
-            <button className="icon-btn" onClick={() => setModal({ mode: "add" })} title="Add snippet">
+            <button className="icon-btn" onClick={() => setModal({ mode: "add" })} title={t('main.addSnippet')} aria-label={t('main.addSnippet')}>
               +
             </button>
-            <h1 className="app-title">Snap Paste</h1>
+            <h1 className="app-title">{t('common.appName')}</h1>
             <button
               className={`icon-btn ${searchOpen ? "icon-btn--active" : ""}`}
               onClick={toggleSearch}
-              title="Search"
+              title={t('main.search')}
+              aria-label={t('main.search')}
             >
               <SearchIcon />
             </button>
             <button
               className={`icon-btn ${settingsOpen ? "icon-btn--active" : ""}`}
               onClick={() => { setSearchOpen(false); setSearchQuery(""); setSettingsOpen(true); }}
-              title="Settings"
+              title={t('main.settings')}
+              aria-label={t('main.settings')}
             >
               <SettingsIcon />
             </button>
@@ -162,15 +170,17 @@ function App() {
                 className="search-input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search snippets…"
+                placeholder={t('main.searchPlaceholder')}
+                aria-label={t('main.search')}
+                dir={direction}
               />
             </div>
           )}
 
           {filtered.length === 0 && searchQuery.trim() ? (
-            <p className="search-empty">No snippets match "{searchQuery}"</p>
+            <p className="search-empty">{t('main.noSearchResults', { query: searchQuery })}</p>
           ) : filtered.length === 0 ? (
-            <p className="search-empty">No snippets yet - press <strong>+</strong> to add one.</p>
+            <p className="search-empty">{t('main.noSnippets')}</p>
           ) : (
             <SnippetList
               items={filtered}

@@ -68,6 +68,11 @@ So I built **snap-paste**: a minimal, always-available desktop launcher that liv
 | **Autostart** | `tauri-plugin-autostart` | Windows Registry launch-on-startup integration |
 | **External Links** | `tauri-plugin-opener` | Opens URLs (e.g. release page) in the system default browser |
 
+### Adding a language
+
+1. Add `src/i18n/locales/<code>.ts` with translations keyed like `en.ts`. TypeScript checks keys against English; omitted keys automatically fall back to English.
+2. Register the locale’s native name and text direction in `src/i18n/config.ts`. The Settings language selector updates automatically.
+
 > **Why Win32 `SendInput` instead of a library?**  
 > Most clipboard libraries (including `enigo`) use `KEYEVENTF_UNICODE` to send characters — which apps treat as raw text input, **not** a paste command. `SendInput` with `VK_CONTROL + VK_V` is the only approach that triggers the actual paste shortcut in every app.
 
@@ -158,6 +163,10 @@ snap-paste/
 │   │   ├── useSnippets.ts      # CRUD + store persistence + reorder
 │   │   ├── useSettings.ts      # Theme, mode, hotkey, autostart management
 │   │   └── useUpdateChecker.ts # GitHub releases API polling
+│   ├── i18n/
+│   │   ├── config.ts           # Locale registry and language metadata
+│   │   ├── I18nProvider.tsx    # Typed translations and document direction
+│   │   └── locales/            # English and Hebrew dictionaries
 │   ├── types/
 │   │   ├── snippet.ts
 │   │   └── settings.ts         # Theme defs, hotkey options, ColorMode, defaults

@@ -70,12 +70,16 @@ body {
   background-color: var(--bg-base);
 }
 
+:lang(he) {
+  font-family: Heebo, Inter, Avenir, Helvetica, Arial, sans-serif;
+}
+
 .container {
   margin: 0;
   padding: 10px 8px 8px;
   display: flex;
   flex-direction: column;
-  text-align: left;
+  text-align: start;
   min-height: 100vh;
 }
 
@@ -170,6 +174,7 @@ body {
   font-family: inherit;
   font-size: 0.8rem;
   padding: 7px 0;
+  text-align: start;
 }
 
 .search-input::placeholder {

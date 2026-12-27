@@ -4,6 +4,8 @@ import { enable, disable } from '@tauri-apps/plugin-autostart';
 import { invoke } from '@tauri-apps/api/core';
 import { THEMES, DEFAULT_SETTINGS } from '../types/settings';
 import type { AppSettings, ThemeId, ColorMode } from '../types/settings';
+import { isLanguageCode } from '../i18n/config';
+import type { LanguageCode } from '../i18n/config';
 
 const STORE_FILE = 'settings.json';
 const STORE_KEY = 'settings';
@@ -46,7 +48,11 @@ export function useSettings() {
       storeRef.current = store;
 
       const saved = await store.get<AppSettings>(STORE_KEY);
-      const resolved: AppSettings = { ...DEFAULT_SETTINGS, ...(saved ?? {}) };
+      const resolved: AppSettings = {
+        ...DEFAULT_SETTINGS,
+        ...(saved ?? {}),
+        language: isLanguageCode(saved?.language) ? saved.language : DEFAULT_SETTINGS.language,
+      };
 
       setSettings(resolved);
       applyMode(resolved.colorMode);
@@ -98,6 +104,12 @@ export function useSettings() {
     await persist(updated);
   };
 
+  const setLanguage = async (language: LanguageCode) => {
+    const updated = { ...settings, language };
+    setSettings(updated);
+    await persist(updated);
+  };
+
   const setLaunchOnStartup = async (enabled: boolean) => {
     try {
       if (enabled) {
@@ -113,5 +125,5 @@ export function useSettings() {
     await persist(updated);
   };
 
-  return { settings, setAccentColor, setHotkey, setLaunchOnStartup, setColorMode };
+  return { settings, setAccentColor, setHotkey, setLaunchOnStartup, setColorMode, setLanguage };
 }

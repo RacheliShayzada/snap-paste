@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { DraggableProvidedDragHandleProps, DraggableProvidedDraggableProps } from "@hello-pangea/dnd";
 import type { SnippetItem as SnippetItemType } from "../../types/snippet";
+import { useTranslation } from "../../i18n/I18nProvider";
 import "./SnippetItem.css";
 
 const GripIcon = () => (
@@ -45,6 +46,7 @@ interface Props {
 }
 
 export function SnippetItem({ item, onClick, onEdit, onDelete, isActive, innerRef, draggableProps, dragHandleProps, isDragging }: Props) {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -77,8 +79,8 @@ export function SnippetItem({ item, onClick, onEdit, onDelete, isActive, innerRe
         </div>
       )}
       <div className="snippet-body">
-        <span className="snippet-title">{item.title}</span>
-        <span className="snippet-preview">{item.content}</span>
+        <span className="snippet-title" dir="auto">{item.title}</span>
+        <span className="snippet-preview" dir="auto">{item.content}</span>
       </div>
 
       <div
@@ -89,7 +91,8 @@ export function SnippetItem({ item, onClick, onEdit, onDelete, isActive, innerRe
         <button
           className="snippet-menu-btn"
           onClick={() => setMenuOpen((v) => !v)}
-          title="Options"
+          title={t('snippet.options')}
+          aria-label={t('snippet.options')}
         >
           ⋮
         </button>
@@ -100,13 +103,13 @@ export function SnippetItem({ item, onClick, onEdit, onDelete, isActive, innerRe
               className="snippet-dropdown-item"
               onClick={() => { onEdit(item); setMenuOpen(false); }}
             >
-              <EditIcon /> Edit
+              <EditIcon /> {t('common.edit')}
             </button>
             <button
               className="snippet-dropdown-item snippet-dropdown-delete"
               onClick={() => { onDelete(item.id); setMenuOpen(false); }}
             >
-              <TrashIcon /> Delete
+              <TrashIcon /> {t('common.delete')}
             </button>
           </div>
         )}

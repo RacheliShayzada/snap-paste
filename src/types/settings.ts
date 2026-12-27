@@ -1,8 +1,9 @@
+import type { LanguageCode } from '../i18n/config';
+
 export type ThemeId = 'lavender' | 'teal' | 'coral' | 'slate';
 
 export interface ThemeDef {
   id: ThemeId;
-  label: string;
   accent: string;
   accentDim: string;
   accentGlow: string;
@@ -16,7 +17,6 @@ export interface ThemeDef {
 export const THEMES: Record<ThemeId, ThemeDef> = {
   lavender: {
     id: 'lavender',
-    label: 'Lavender',
     accent: '#a78bfa',
     accentDim: '#7c3aed',
     accentGlow: 'rgba(167,139,250,0.45)',
@@ -28,7 +28,6 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
   },
   teal: {
     id: 'teal',
-    label: 'Teal',
     accent: '#2dd4bf',
     accentDim: '#0d9488',
     accentGlow: 'rgba(45,212,191,0.4)',
@@ -40,7 +39,6 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
   },
   coral: {
     id: 'coral',
-    label: 'Coral',
     accent: '#fb7185',
     accentDim: '#e11d48',
     accentGlow: 'rgba(251,113,133,0.4)',
@@ -52,7 +50,6 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
   },
   slate: {
     id: 'slate',
-    label: 'Slate',
     accent: '#94a3b8',
     accentDim: '#475569',
     accentGlow: 'rgba(148,163,184,0.35)',
@@ -85,6 +82,7 @@ export interface AppSettings {
   hotkey: string;
   launchOnStartup: boolean;
   colorMode: ColorMode;
+  language: LanguageCode;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -92,4 +90,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hotkey: 'Ctrl+Shift+Space',
   launchOnStartup: false,
   colorMode: 'dark',
+  language: 'en',
 };
