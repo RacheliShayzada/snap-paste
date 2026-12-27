@@ -8,7 +8,7 @@ import "./SnippetList.css";
 interface Props {
   items: SnippetItemType[];
   activeIndex?: number;
-  onItemClick: (content: string) => void;
+  onItemClick: (item: SnippetItemType) => void;
   onEdit: (item: SnippetItemType) => void;
   onDelete: (id: number) => void;
   onReorder?: (sourceIndex: number, destIndex: number) => void;

@@ -2,6 +2,8 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Manager, WindowEvent};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
+mod saved_images;
+
 /// Simulates a Ctrl+V keystroke using Win32 SendInput with virtual key codes
 /// (VK_CONTROL + VK_V). This is the only method applications reliably recognise
 /// as a paste shortcut — enigo's Key::Unicode uses KEYEVENTF_UNICODE which
@@ -171,6 +173,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(PrevForeground(Mutex::new(0isize)))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         // Shortcut handler runs directly in Rust — GetForegroundWindow() is
         // called at the instant the key is pressed, before any IPC round-trip
@@ -200,11 +203,22 @@ pub fn run() {
         ))
         // Register the default shortcut; JS calls set_hotkey to change it.
         .setup(|app| {
+            let saved_images = saved_images::SavedImages::new(
+                app.path().app_data_dir().map_err(|e| e.to_string()),
+            );
+            app.manage(saved_images);
             let sc = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::Space);
             app.global_shortcut().register(sc)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![greet, hide_and_paste, show_window, set_hotkey])
+        .invoke_handler(tauri::generate_handler![
+            greet, hide_and_paste, show_window, set_hotkey,
+            saved_images::import_saved_image,
+            saved_images::get_saved_image_thumbnail,
+            saved_images::get_saved_images_usage,
+            saved_images::reconcile_saved_images,
+            saved_images::paste_saved_image,
+        ])
         // Intercept the X button: hide instead of destroying the process.
         // The app stays alive in the background and can be re-summoned via
         // the global hotkey.

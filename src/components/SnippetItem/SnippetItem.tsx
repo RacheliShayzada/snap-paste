@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import type { DraggableProvidedDragHandleProps, DraggableProvidedDraggableProps } from "@hello-pangea/dnd";
 import type { SnippetItem as SnippetItemType } from "../../types/snippet";
 import { useTranslation } from "../../i18n/I18nProvider";
@@ -34,7 +35,7 @@ const TrashIcon = () => (
 
 interface Props {
   item: SnippetItemType;
-  onClick: (content: string) => void;
+  onClick: (item: SnippetItemType) => void;
   onEdit: (item: SnippetItemType) => void;
   onDelete: (id: number) => void;
   isActive?: boolean;
@@ -43,6 +44,46 @@ interface Props {
   draggableProps?: DraggableProvidedDraggableProps;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   isDragging?: boolean;
+}
+
+function SnippetThumbnail({ imageId }: { imageId: string }) {
+  const [url, setUrl] = useState<string>();
+  const [visible, setVisible] = useState(false);
+  const placeholderRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const element = placeholderRef.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "80px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    let mounted = true;
+    let objectUrl: string | undefined;
+    invoke<number[]>("get_saved_image_thumbnail", { id: imageId }).then((bytes) => {
+      if (!mounted) return;
+      objectUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "image/png" }));
+      setUrl(objectUrl);
+    }).catch(() => {});
+    return () => {
+      mounted = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [imageId, visible]);
+
+  return url ? <img className="snippet-image-thumb" src={url} alt="" loading="lazy" /> : <span ref={placeholderRef} className="snippet-image-thumb snippet-image-thumb--empty" />;
 }
 
 export function SnippetItem({ item, onClick, onEdit, onDelete, isActive, innerRef, draggableProps, dragHandleProps, isDragging }: Props) {
@@ -64,7 +105,8 @@ export function SnippetItem({ item, onClick, onEdit, onDelete, isActive, innerRe
   return (
     <li
       className={`snippet-item${isDragging ? " snippet-item--dragging" : ""}${isActive ? " snippet-item--active" : ""}`}
-      onClick={() => { if (!isDragging) onClick(item.content); }}
+      onClick={() => { if (!isDragging) onClick(item); }}
+      title={item.type === "image" ? t("images.paste") : undefined}
       ref={innerRef}
       data-active={isActive ? "true" : undefined}
       {...draggableProps}
@@ -79,9 +121,17 @@ export function SnippetItem({ item, onClick, onEdit, onDelete, isActive, innerRe
         </div>
       )}
       <div className="snippet-body">
-        <span className="snippet-title" dir="auto">{item.title}</span>
-        <span className="snippet-preview" dir="auto">{item.content}</span>
+        <span className="snippet-title" dir="auto">
+          {item.title}
+          {item.type === "image" && <span className="snippet-image-label">{t("snippet.imageKind")}</span>}
+        </span>
+        {item.type === "image" ? (
+          <span className="snippet-preview" dir="auto">{t("images.dimensions", { width: item.width, height: item.height, size: `${(item.size / (1024 * 1024)).toFixed(1)} MiB` })}</span>
+        ) : (
+          <span className="snippet-preview" dir="auto">{item.content}</span>
+        )}
       </div>
+      {item.type === "image" && <SnippetThumbnail imageId={item.imageId} />}
 
       <div
         className="snippet-menu-wrapper"

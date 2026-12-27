@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { SnippetList } from "./components/SnippetList/SnippetList";
-import { SnippetModal } from "./components/SnippetModal/SnippetModal";
+import { SnippetModal } from "./components/SnippetModal/SnippetModal.tsx";
 import { SettingsView } from "./components/SettingsView/SettingsView";
 import { handleItemClick } from "./utils/paste";
 import { useSnippets } from "./hooks/useSnippets";
@@ -36,7 +37,7 @@ interface AppProps {
 }
 
 function App({ settingsApi }: AppProps) {
-  const { snippets, addSnippet, editSnippet, deleteSnippet, reorderSnippets } = useSnippets();
+  const { snippets, ready: snippetsReady, addSnippet, addImageSnippet, editSnippet, editImageSnippet, deleteSnippet, reorderSnippets, reconcileImageAssets } = useSnippets();
   const { settings, setAccentColor, setHotkey, setLaunchOnStartup, setColorMode } = settingsApi;
   const { t, direction } = useTranslation();
   const updateInfo = useUpdateChecker();
@@ -44,6 +45,7 @@ function App({ settingsApi }: AppProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pasteError, setPasteError] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -65,7 +67,7 @@ function App({ settingsApi }: AppProps) {
     ? snippets.filter(
         (s) =>
           s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          s.content.toLowerCase().includes(searchQuery.toLowerCase())
+          (s.type === "text" && s.content.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     : snippets;
 
@@ -101,7 +103,7 @@ function App({ settingsApi }: AppProps) {
         const idx = activeIndexRef.current;
         if (idx >= 0 && idx < items.length) {
           e.preventDefault();
-          handleItemClick(items[idx].content);
+          void pasteSnippet(items[idx]);
         }
       } else if (e.key === 'Escape') {
         if (searchOpenRef.current) {
@@ -116,11 +118,42 @@ function App({ settingsApi }: AppProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [settingsOpen, modal]);
 
-  const handleSave = async (title: string, content: string) => {
+  const pasteSnippet = async (item: SnippetItem) => {
+    if (item.type === "text") {
+      handleItemClick(item.content);
+      return;
+    }
+    setPasteError(false);
+    try {
+      await invoke("paste_saved_image", { id: item.imageId });
+    } catch (error) {
+      console.error("[app] paste saved image:", error);
+      setPasteError(true);
+      try {
+        const window = getCurrentWebviewWindow();
+        await window.show();
+        await window.setFocus();
+      } catch (windowError) {
+        console.error("[app] restoring window after image paste error:", windowError);
+      }
+    }
+  };
+
+  const handleSave = async (title: string, content: string, type: "text" | "image", image?: { id: string; width: number; height: number; size: number }) => {
     if (modal?.mode === "add") {
-      await addSnippet(title, content);
+      if (type === "image") {
+        if (!image) throw new Error("Choose an image before saving");
+        await addImageSnippet(title, image);
+      } else {
+        await addSnippet(title, content);
+      }
     } else if (modal?.mode === "edit") {
-      await editSnippet(modal.item.id, title, content);
+      if (modal.item.type === "image") {
+        if (image && image.id !== modal.item.imageId) await editImageSnippet(modal.item.id, title, image);
+        else await editSnippet(modal.item.id, title);
+      } else {
+        await editSnippet(modal.item.id, title, content);
+      }
     }
   };
 
@@ -138,7 +171,7 @@ function App({ settingsApi }: AppProps) {
       ) : (
         <>
           <header className="app-header">
-            <button className="icon-btn" onClick={() => setModal({ mode: "add" })} title={t('main.addSnippet')} aria-label={t('main.addSnippet')}>
+            <button className="icon-btn" onClick={() => setModal({ mode: "add" })} title={t('main.addSnippet')} aria-label={t('main.addSnippet')} disabled={!snippetsReady}>
               +
             </button>
             <h1 className="app-title">{t('common.appName')}</h1>
@@ -161,6 +194,7 @@ function App({ settingsApi }: AppProps) {
           </header>
 
           {updateInfo && <UpdateBanner update={updateInfo} />}
+          {pasteError && <p className="search-empty" role="alert">{t("images.pasteError")}</p>}
 
           {searchOpen && (
             <div className="search-row">
@@ -185,10 +219,10 @@ function App({ settingsApi }: AppProps) {
             <SnippetList
               items={filtered}
               activeIndex={activeIndex}
-              onItemClick={handleItemClick}
-              onEdit={(item) => setModal({ mode: "edit", item })}
-              onDelete={deleteSnippet}
-              onReorder={searchQuery.trim() ? undefined : reorderSnippets}
+              onItemClick={(item) => { if (snippetsReady) void pasteSnippet(item); }}
+              onEdit={(item) => { if (snippetsReady) setModal({ mode: "edit", item }); }}
+              onDelete={(id) => { if (snippetsReady) void deleteSnippet(id); }}
+              onReorder={!snippetsReady || searchQuery.trim() ? undefined : reorderSnippets}
             />
           )}
         </>
@@ -198,8 +232,11 @@ function App({ settingsApi }: AppProps) {
         <SnippetModal
           mode={modal.mode}
           initialTitle={modal.mode === "edit" ? modal.item.title : ""}
-          initialContent={modal.mode === "edit" ? modal.item.content : ""}
+          initialContent={modal.mode === "edit" && modal.item.type === "text" ? modal.item.content : ""}
+          initialType={modal.mode === "edit" ? modal.item.type : "text"}
+          initialImage={modal.mode === "edit" && modal.item.type === "image" ? modal.item : undefined}
           onSave={handleSave}
+          onDiscardImage={reconcileImageAssets}
           onClose={() => setModal(null)}
         />
       )}

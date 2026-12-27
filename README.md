@@ -48,6 +48,7 @@ So I built **snap-paste**: a minimal, always-available desktop launcher that liv
 | 🚀 **Launch on Startup** | Optionally start with Windows so it's always ready. |
 | 🔒 **Background Running** | Pressing X hides the window — the process stays alive, ready for your next hotkey. |
 | 💾 **Persistent Storage** | All snippets and settings survive app restarts via native app-data storage. |
+| 🖼️ **Image Snippets** | Import and label reusable images; image and text snippets share one searchable, reorderable list and paste directly at your cursor. |
 
 ---
 
@@ -124,7 +125,7 @@ Outputs a standalone `.exe` installer to `src-tauri/target/release/bundle/`.
 1. **Launch** snap-paste — it starts minimized or visible depending on your settings.
 2. **Press your global hotkey** (default: `Ctrl+Shift+Space`) from any app.
 3. The snap-paste window **instantly appears** with focus ready for keyboard input.
-4. **Select a snippet** — click it directly, or press `↓` / `↑` to highlight a row and `Enter` to paste. The window hides and the text is **automatically pasted** at your cursor.
+4. **Select a snippet** — click it directly, or press `↓` / `↑` to highlight a row and `Enter` to paste. Text and saved images are automatically pasted at your cursor.
 5. Press `Esc` to dismiss the window without pasting, or **`X`** to hide back to background.
 
 ### ⚙️ Settings
@@ -135,6 +136,9 @@ Open Settings from the gear icon (`⚙`) in the header:
 - **Accent Color** — switch the UI accent between Lavender, Teal, Coral, or Slate.
 - **Global Hotkey** — pick from 5 predefined system-wide shortcuts.
 - **Launch on Startup** — toggle automatic start with Windows.
+- **Add image snippets** — press `+`, choose the Image snippet type, select an image, and give it a title. PNG, JPEG, BMP, and WebP are supported. Image files and compact thumbnails are stored under the app data directory; snippet JSON contains only metadata and an image ID, not image bytes. Source files are capped at 20 MiB, normalized images at 24 MiB, dimensions at 8192 pixels per side/16 megapixels, and total saved assets at 250 MiB. Deleting an image snippet removes its image assets when no other snippet references them.
+
+Image snippets are explicitly imported; Snap Paste does not monitor or capture the system clipboard. Saved images may contain sensitive information and remain on disk until the associated snippet is deleted.
 
 ---
 

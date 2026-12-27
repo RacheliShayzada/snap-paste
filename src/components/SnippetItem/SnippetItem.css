@@ -41,12 +41,39 @@
   color: var(--text-title);
 }
 
+.snippet-image-label {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--accent);
+  background: var(--accent-subtle);
+  font-size: 0.6rem;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
 .snippet-preview {
   font-size: 0.72rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.snippet-image-thumb {
+  width: 48px;
+  height: 38px;
+  flex: 0 0 auto;
+  align-self: center;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-input);
+}
+
+.snippet-image-thumb--empty {
+  display: block;
 }
 
 /* ── Kebab menu ─────────────────────────────────────────── */
