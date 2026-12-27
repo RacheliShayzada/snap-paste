@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import { THEMES, HOTKEY_OPTIONS } from '../../types/settings';
 import type { AppSettings, ThemeId, ColorMode } from '../../types/settings';
 import { useTranslation } from '../../i18n/I18nProvider';
@@ -11,6 +13,12 @@ const themeTranslationKeys: Record<ThemeId, TranslationKey> = {
   slate: 'settings.themeSlate',
 };
 
+interface SavedImagesUsage {
+  imageCount: number;
+  usedBytes: number;
+  maxBytes: number;
+}
+
 interface Props {
   settings: AppSettings;
   onColorChange: (c: ThemeId) => void;
@@ -22,6 +30,29 @@ interface Props {
 
 export function SettingsView({ settings, onColorChange, onHotkeyChange, onStartupChange, onModeChange, onBack }: Props) {
   const { t, language, setLanguage, supportedLanguages } = useTranslation();
+  const [imageUsage, setImageUsage] = useState<SavedImagesUsage | null>(null);
+  const [usageError, setUsageError] = useState(false);
+  const [usageLoading, setUsageLoading] = useState(false);
+
+  const refreshImageUsage = useCallback(async () => {
+    setUsageLoading(true);
+    setUsageError(false);
+    try {
+      setImageUsage(await invoke<SavedImagesUsage>('get_saved_images_usage'));
+    } catch (error) {
+      console.error('[settings] saved image usage:', error);
+      setUsageError(true);
+    } finally {
+      setUsageLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void refreshImageUsage(); }, [refreshImageUsage]);
+
+  const formatMiB = (bytes: number) => new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024));
+  const usagePercent = imageUsage && imageUsage.maxBytes > 0
+    ? Math.min(100, (imageUsage.usedBytes / imageUsage.maxBytes) * 100)
+    : 0;
 
   return (
     <div className="settings-view">
@@ -107,6 +138,42 @@ export function SettingsView({ settings, onColorChange, onHotkeyChange, onStartu
             ))}
           </select>
           <p className="settings-hint">{t('settings.hotkeyHint')}</p>
+        </section>
+
+        <section className="settings-section" aria-labelledby="image-storage-label">
+          <div className="storage-heading">
+            <p className="settings-section-label" id="image-storage-label">{t('settings.imageStorage')}</p>
+            <button
+              type="button"
+              className="storage-refresh"
+              onClick={() => void refreshImageUsage()}
+              disabled={usageLoading}
+              title={t('settings.refreshStorage')}
+              aria-label={t('settings.refreshStorage')}
+            >
+              ↻
+            </button>
+          </div>
+          {usageLoading && !imageUsage && <p className="settings-hint" role="status">{t('settings.loadingStorage')}</p>}
+          {usageError && <p className="settings-hint storage-error" role="alert">{t('settings.storageError')}</p>}
+          {imageUsage && (
+            <>
+              <p className="storage-stat">{t('settings.imageCount', { count: new Intl.NumberFormat(language).format(imageUsage.imageCount) })}</p>
+              <p className="storage-stat">{t('settings.imageStorageUsed', { used: formatMiB(imageUsage.usedBytes), limit: formatMiB(imageUsage.maxBytes) })}</p>
+              <div
+                className="storage-meter"
+                role="progressbar"
+                aria-label={t('settings.imageStorage')}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(usagePercent)}
+                aria-valuetext={t('settings.imageStorageUsed', { used: formatMiB(imageUsage.usedBytes), limit: formatMiB(imageUsage.maxBytes) })}
+              >
+                <span className="storage-meter-fill" style={{ width: `${usagePercent}%` }} />
+              </div>
+              <p className="settings-hint">{t('settings.storageIncludesThumbnails')}</p>
+            </>
+          )}
         </section>
 
         {/* ── Launch on Startup ── */}

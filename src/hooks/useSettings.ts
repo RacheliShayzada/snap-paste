@@ -48,11 +48,17 @@ export function useSettings() {
       storeRef.current = store;
 
       const saved = await store.get<AppSettings>(STORE_KEY);
+      if (!mounted) return;
       const resolved: AppSettings = {
         ...DEFAULT_SETTINGS,
         ...(saved ?? {}),
         language: isLanguageCode(saved?.language) ? saved.language : DEFAULT_SETTINGS.language,
       };
+      if ('imageHistoryEnabled' in resolved) {
+        Reflect.deleteProperty(resolved, 'imageHistoryEnabled');
+        await store.set(STORE_KEY, resolved);
+        await store.save();
+      }
 
       setSettings(resolved);
       applyMode(resolved.colorMode);

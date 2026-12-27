@@ -89,6 +89,70 @@
   line-height: 1.4;
 }
 
+.storage-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.storage-heading .settings-section-label {
+  margin-bottom: 7px;
+}
+
+.storage-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-block-start: -5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  background: var(--bg-input);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.storage-refresh:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+
+.storage-refresh:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.storage-stat {
+  margin: 3px 0;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-meter {
+  height: 7px;
+  overflow: hidden;
+  margin-block: 8px 5px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+}
+
+.storage-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.storage-error {
+  color: #ef817c;
+}
+
 /* ── Accent colour palette ── */
 .theme-palette {
   display: flex;
